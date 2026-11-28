@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory=$true)][string]$ExePath,
     [string]$ArtifactDir = "test-artifacts"
 )
@@ -174,13 +174,14 @@ try {
         Add-Type -AssemblyName UIAutomationClient
         Add-Type -AssemblyName UIAutomationTypes
         $root = [System.Windows.Automation.AutomationElement]::RootElement
-        $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, "是的")
+        $confirmLabel = [string][char]0x662F + [char]0x7684
+        $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $confirmLabel)
         $btn = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
         if ($btn -ne $null) {
             $invoke = $btn.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
             $invoke.Invoke()
             $confirmed = $true
-            Add-Obs "confirm_method" "UIAutomation button 是的"
+            Add-Obs "confirm_method" "UIAutomation button (Unicode label)"
         }
     } catch {
         Add-Obs "uiautomation_error" $_.Exception.Message
