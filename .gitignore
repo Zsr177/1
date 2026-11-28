@@ -1,0 +1,18 @@
+# 原始素材备份（仅本地保留）
+assets_original/
+
+# PyInstaller / Python 产物
+build/
+dist/
+*.spec
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 测试证据
+test-artifacts/
+
+# 系统文件
+.DS_Store
+Thumbs.db

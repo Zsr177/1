@@ -1,0 +1,57 @@
+name: Build EXE and deep smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: 'x64'
+
+      - name: Install dependencies (strictly from README requirements)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Build single-file EXE (README command)
+        run: |
+          pyinstaller --noconfirm --onefile --windowed --name MonsterDeleter --add-data "assets;assets" --hidden-import send2trash main.py
+
+      - name: Verify EXE exists
+        run: |
+          if (-not (Test-Path "dist\MonsterDeleter.exe")) { throw "EXE not produced" }
+          Get-Item "dist\MonsterDeleter.exe" | Format-List FullName,Length,LastWriteTime
+
+      - name: Deep runtime test (startup + animation + hang detection)
+        shell: powershell
+        run: |
+          $exe = (Resolve-Path "dist\MonsterDeleter.exe").Path
+          & powershell -NoProfile -ExecutionPolicy Bypass -File "tests\run_exe_smoke.ps1" -ExePath $exe -ArtifactDir "test-artifacts"
+          if ($LASTEXITCODE -ne 0) { throw "Deep runtime test failed with code $LASTEXITCODE" }
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: MonsterDeleter-EXE
+          path: dist/MonsterDeleter.exe
+          if-no-files-found: error
+
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MonsterDeleter-test-evidence
+          path: test-artifacts
+          if-no-files-found: warn
