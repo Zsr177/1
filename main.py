@@ -1,6 +1,10 @@
 import sys
 import os
-import winreg
+
+try:
+    import winreg  # Windows 内置模块；非 Windows 环境下跳过右键菜单注册
+except ImportError:
+    winreg = None
 from PyQt6.QtWidgets import QApplication, QWidget, QLabel, QPushButton, QVBoxLayout, QHBoxLayout, QGraphicsDropShadowEffect
 from PyQt6.QtCore import Qt, QTimer, QPropertyAnimation, QPoint, QEasingCurve, pyqtSignal, QUrl, pyqtProperty
 from PyQt6.QtGui import QPixmap, QPainter, QColor, QTransform, QImage, QPainterPath, QCursor, QPen
@@ -18,6 +22,8 @@ COLS = 5
 ROWS = 3
 
 def register_context_menu():
+    if winreg is None:
+        return
     try:
         exe_path = sys.executable
         if not exe_path.lower().endswith('.exe') or 'python' in exe_path.lower():
@@ -294,7 +300,7 @@ class MonsterDeleter(QWidget):
         self.bgm_player = QMediaPlayer()
         self.bgm_audio = QAudioOutput()
         self.bgm_player.setAudioOutput(self.bgm_audio)
-        bgm_path = get_resource_path(r"assets\音频\bgm(1).mp3")
+        bgm_path = get_resource_path(os.path.join("assets", "音频", "bgm(1).mp3"))
         self.bgm_player.setSource(QUrl.fromLocalFile(bgm_path))
         self.bgm_audio.setVolume(0.5)
         self.bgm_player.mediaStatusChanged.connect(self.loop_bgm)
@@ -303,7 +309,7 @@ class MonsterDeleter(QWidget):
         self.sfx_player = QMediaPlayer()
         self.sfx_audio = QAudioOutput()
         self.sfx_player.setAudioOutput(self.sfx_audio)
-        sfx_path = get_resource_path(r"assets\音频\怪兽说话.mp3")
+        sfx_path = get_resource_path(os.path.join("assets", "音频", "怪兽说话.mp3"))
         self.sfx_player.setSource(QUrl.fromLocalFile(sfx_path))
         self.sfx_audio.setVolume(1.0)
         
@@ -311,7 +317,7 @@ class MonsterDeleter(QWidget):
         self.exp_player = QMediaPlayer()
         self.exp_audio = QAudioOutput()
         self.exp_player.setAudioOutput(self.exp_audio)
-        exp_path = get_resource_path(r"assets\音频\爆炸.MP4")
+        exp_path = get_resource_path(os.path.join("assets", "音频", "爆炸.MP4"))
         self.exp_player.setSource(QUrl.fromLocalFile(exp_path))
         self.exp_audio.setVolume(0.3)
 
@@ -362,7 +368,7 @@ class MonsterDeleter(QWidget):
             # Draw semi-transparent background image
             bg_image_path = ""
             for ext in [".png", ".jpg", ".jpeg"]:
-                test_path = get_resource_path(rf"assets\选择界面\选择界面{ext}")
+                test_path = get_resource_path(os.path.join("assets", "选择界面", f"选择界面{ext}"))
                 if os.path.exists(test_path):
                     bg_image_path = test_path
                     break
