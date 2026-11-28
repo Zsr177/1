@@ -36,19 +36,20 @@ jobs:
           if (-not (Test-Path "dist\MonsterDeleter.exe")) { throw "EXE not produced" }
           Get-Item "dist\MonsterDeleter.exe" | Format-List FullName,Length,LastWriteTime
 
+      - name: Upload EXE
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MonsterDeleter-EXE
+          path: dist/MonsterDeleter.exe
+          if-no-files-found: error
+
       - name: Deep runtime test (startup + animation + hang detection)
         shell: powershell
         run: |
           $exe = (Resolve-Path "dist\MonsterDeleter.exe").Path
           & powershell -NoProfile -ExecutionPolicy Bypass -File "tests\run_exe_smoke.ps1" -ExePath $exe -ArtifactDir "test-artifacts"
           if ($LASTEXITCODE -ne 0) { throw "Deep runtime test failed with code $LASTEXITCODE" }
-
-      - name: Upload EXE
-        uses: actions/upload-artifact@v4
-        with:
-          name: MonsterDeleter-EXE
-          path: dist/MonsterDeleter.exe
-          if-no-files-found: error
 
       - name: Upload test evidence
         if: always()
